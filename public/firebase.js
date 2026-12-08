@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, get, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCI6xXOA1e7q6NK6Lay9gRgA76gZ-_eXIk",
@@ -11,13 +12,20 @@ const firebaseConfig = {
   appId: "1:851340389453:web:2d5b54fc99b04c7b2e0004"
 };
 
-const db = getDatabase(initializeApp(firebaseConfig));
-const keyOf = (phone) => String(phone).replace(/\D/g, "");
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
+export function ensureAuth() {
+  return new Promise((resolve, reject) => {
+    onAuthStateChanged(auth, u => u ? resolve(u) : signInAnonymously(auth).catch(reject));
+  });
+}
+
+const keyOf = (phone) => String(phone).replace(/\D/g, "");
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 
-// ---------- الخفارات: الخميس 10 ديسمبر 2026 ثم كل 4 أيام، والجمعة 24 ساعة ----------
-// shiftHours: مدة الخفارة العادية يحددها المسؤول (افتراضي 12)
+// ---------- الخفارات ----------
 export function buildShifts(count = 24, normalHours = 12) {
   const start = new Date(Date.UTC(2026, 11, 10));
   const out = [];
@@ -33,28 +41,31 @@ export function buildShifts(count = 24, normalHours = 12) {
 
 // ---------- الموظفون ----------
 export async function requestAccess(name, dept, phone) {
+  await ensureAuth();
   const key = keyOf(phone);
   await update(ref(db, "users/" + key), { name, dept, phone: key, status: "pending", requestedAt: Date.now() });
   return key;
 }
 
 export async function checkAccess(phone) {
+  await ensureAuth();
   const s = await get(ref(db, "users/" + keyOf(phone)));
   return s.exists() ? { key: keyOf(phone), ...s.val() } : null;
 }
 
-export function watchUsers(cb) {
+export async function watchUsers(cb) {
+  await ensureAuth();
   return onValue(ref(db, "users"), s => cb(s.val() || {}));
 }
 
-// المسؤول فقط: يُستدعى بعد التحقق من جلسة المسؤول في الخادم
-export function setUserStatus(key, status) {
+export async function setUserStatus(key, status) {
+  await ensureAuth();
   return update(ref(db, "users/" + key), { status });
 }
 
-// ---------- الإجازات: الحجز يبقى "بانتظار الموافقة" حتى يوافق المسؤول ----------
-// الخفارة تُعتبر محجوزة فقط إذا كانت الحالة approved
+// ---------- الإجازات ----------
 export async function requestLeave({ uid, name, type, shiftDate }) {
+  await ensureAuth();
   const all = (await get(ref(db, "leaves"))).val() || {};
   const list = Object.values(all).filter(l => l.status !== "rejected");
   const month = shiftDate.slice(0, 7);
@@ -65,25 +76,22 @@ export async function requestLeave({ uid, name, type, shiftDate }) {
   await set(r, { uid, name, type, shiftDate, month, status: "pending", createdAt: Date.now() });
 }
 
-export function watchLeaves(cb) {
+export async function watchLeaves(cb) {
+  await ensureAuth();
   return onValue(ref(db, "leaves"), s => cb(s.val() || {}));
 }
 
-export function setLeaveStatus(id, status) {
+export async function setLeaveStatus(id, status) {
+  await ensureAuth();
   return update(ref(db, "leaves/" + id), { status });
 }
 
-// ---------- توزيع الأسرة (1 إلى 20) للباطنية رجال ونساء ----------
-// يحفظ في beds/{dept}/{session}: قائمة الموظفين وأرقام الأسرة لكل موظف
-export function saveBedPlan(dept, plan) {
+// ---------- الأسرة ----------
+export async function saveBedPlan(dept, plan) {
+  await ensureAuth();
   return set(ref(db, "beds/" + dept), plan);
 }
 
-export function watchBedPlan(dept, cb) {
-  return onValue(ref(db, "beds/" + dept), s => cb(s.val() || null));
-}
-
-// توزيع عادل: يقسم 20 سريراً على n موظفاً
 export function distributeBeds(staffKeys, bedCount = 20) {
   const n = staffKeys.length;
   if (!n) return {};
@@ -97,8 +105,7 @@ export function distributeBeds(staffKeys, bedCount = 20) {
   return out;
 }
 
-// ---------- تقسيم الشفت حسب اختيار المسؤول ----------
-// hours: مدة الفترة، perSlot: عدد الموظفين بكل فترة، start: بداية الخفارة، len: 12 أو 24
+// ---------- تقسيم الشفت ----------
 export function buildSlots(staffKeys, hours, perSlot, start = 8, len = 24) {
   if (!staffKeys.length || hours < 1) return [];
   const k = Math.min(perSlot, staffKeys.length);
@@ -114,8 +121,9 @@ export function buildSlots(staffKeys, hours, perSlot, start = 8, len = 24) {
   return out;
 }
 
-// ---------- الشكاوى والملاحظات ----------
-export function sendComplaint({ kind, text, anonymous, uid, name }) {
+// ---------- الشكاوى ----------
+export async function sendComplaint({ kind, text, anonymous, uid, name }) {
+  await ensureAuth();
   return push(ref(db, "complaints"), {
     kind, text, anonymous: !!anonymous,
     by: anonymous ? null : name,
@@ -124,19 +132,23 @@ export function sendComplaint({ kind, text, anonymous, uid, name }) {
   });
 }
 
-export function watchComplaints(cb) {
+export async function watchComplaints(cb) {
+  await ensureAuth();
   return onValue(ref(db, "complaints"), s => cb(s.val() || {}));
 }
 
-export function setComplaintStatus(id, status) {
+export async function setComplaintStatus(id, status) {
+  await ensureAuth();
   return update(ref(db, "complaints/" + id), { status });
 }
 
 // ---------- التبليغات ----------
-export function publishAnnouncement({ body, target, authorName }) {
+export async function publishAnnouncement({ body, target, authorName }) {
+  await ensureAuth();
   return push(ref(db, "announcements"), { body, target, authorName, createdAt: Date.now() });
 }
 
-export function watchAnnouncements(cb) {
+export async function watchAnnouncements(cb) {
+  await ensureAuth();
   return onValue(ref(db, "announcements"), s => cb(s.val() || {}));
 }
