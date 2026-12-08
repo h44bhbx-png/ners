@@ -16,7 +16,7 @@ button{font:inherit;border:1px solid var(--line);background:var(--card);color:va
 button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px}
 label{display:block;margin-top:12px;font-weight:700}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .tabs button.on{background:var(--acc);color:var(--acc-ink);font-weight:700}
 .msg{color:var(--acc);font-size:14px;min-height:20px;margin-top:8px}
@@ -28,15 +28,15 @@ label{display:block;margin-top:12px;font-weight:700}
 </head>
 <body>
 <div class="wrap">
-<div class="card">
+
+<div class="card" id="loginCard">
   <h1>طوارئ المستشفى</h1>
-  <div class="sub" id="who">سجّل دخولك للمتابعة</div>
+  <div class="sub">سجّل دخولك للمتابعة</div>
   <div class="tabs" style="margin-top:12px">
-    <button id="tabStaff" class="on" data-role="staff">موظف</button>
-    <button id="tabAdmin" data-role="admin">مسؤول</button>
+    <button id="tabStaff" class="on">موظف</button>
+    <button id="tabAdmin">مسؤول</button>
   </div>
 
-  <!-- دخول الموظف -->
   <div id="fStaff">
     <label>الاسم الثلاثي</label>
     <input id="sName" placeholder="مثال: حسين صاحب جبر">
@@ -57,7 +57,6 @@ label{display:block;margin-top:12px;font-weight:700}
     </div>
   </div>
 
-  <!-- دخول المسؤول -->
   <div id="fAdmin" class="hide">
     <label>الرقم</label>
     <input id="aPhone" dir="ltr" inputmode="tel" placeholder="07806994976">
@@ -70,11 +69,9 @@ label{display:block;margin-top:12px;font-weight:700}
 
 <!-- لوحة الموظف -->
 <div id="staffPanel" class="hide">
-  <div class="card">
-    <div class="row" style="justify-content:space-between">
-      <div><b id="uName"></b><div class="sub" id="uDept"></div></div>
-      <button id="btnOut">خروج</button>
-    </div>
+  <div class="card row" style="justify-content:space-between">
+    <div><b id="uName"></b><div class="sub" id="uDept"></div></div>
+    <button id="btnOut">خروج</button>
   </div>
   <div class="tabs">
     <button class="on" data-t="sLeave">إجازة</button>
@@ -88,231 +85,3 @@ label{display:block;margin-top:12px;font-weight:700}
     <select id="lType">
       <option value="اعتيادية">اعتيادية</option>
       <option value="بديل">بديل</option>
-      <option value="مرضية">مرضية</option>
-    </select>
-    <label>اختر الخفارة</label>
-    <div id="shiftList"></div>
-  </div>
-
-  <div id="sComplaint" class="card hide">
-    <h2 style="margin-top:0">شكوى أو اعتراض أو ملاحظة</h2>
-    <label>النوع</label>
-    <select id="cKind"><option>شكوى</option><option>اعتراض</option><option>ملاحظة</option></select>
-    <label>النص</label>
-    <textarea id="cText" rows="4"></textarea>
-    <label><input id="cAnon" type="checkbox" style="width:auto"> إرسال بشكل مجهول</label>
-    <div class="row"><button class="pri" id="btnComplaint">إرسال</button></div>
-    <div class="msg" id="cMsg"></div>
-  </div>
-
-  <div id="sAnn" class="card hide"><div id="annList" class="sub">لا توجد تبليغات بعد.</div></div>
-</div>
-
-<!-- لوحة المسؤول -->
-<div id="adminPanel" class="hide">
-  <div class="card">
-    <div class="row" style="justify-content:space-between">
-      <b>لوحة المسؤول</b>
-      <button id="btnOutA">خروج</button>
-    </div>
-  </div>
-  <div class="tabs">
-    <button class="on" data-t="aUsers">طلبات الدخول</button>
-    <button data-t="aLeaves">الإجازات</button>
-    <button data-t="aComplaints">الشكاوى</button>
-    <button data-t="aAnn">التبليغات</button>
-    <button data-t="aPass">كلمة السر</button>
-  </div>
-  <div id="aUsers" class="card"><div id="usersList"></div></div>
-  <div id="aLeaves" class="card hide"><div id="leavesList"></div></div>
-  <div id="aComplaints" class="card hide"><div id="complaintsList"></div></div>
-  <div id="aAnn" class="card hide">
-    <textarea id="annBody" rows="3" placeholder="نص التبليغ"></textarea>
-    <div class="row">
-      <select id="annTarget" style="flex:1">
-        <option value="all">الجميع</option>
-        <option value="med_men">طوارئ الباطنية - رجال</option>
-        <option value="med_women">طوارئ الباطنية - نساء</option>
-        <option value="trauma">صالة الحوادث</option>
-        <option value="triage">الترياج</option>
-        <option value="ambulance">الإسعاف</option>
-        <option value="injury_log">رصد الإصابات</option>
-      </select>
-      <button class="pri" id="btnAnn">نشر</button>
-    </div>
-    <div class="msg" id="annMsg"></div>
-  </div>
-  <div id="aPass" class="card hide">
-    <label>كلمة السر الجديدة</label>
-    <input id="newPass" type="password" dir="ltr">
-    <div class="row"><button class="pri" id="btnPass">تغيير</button></div>
-    <div class="msg" id="passMsg"></div>
-  </div>
-</div>
-</div>
-
-<script type="module">
-import * as FB from "/firebase.js";
-
-const $ = s => document.querySelector(s);
-const msg = (t, err) => { $("#msg").textContent = t; $("#msg").className = "msg" + (err ? " err" : ""); };
-const DEPT = { med_men:"طوارئ الباطنية - رجال", med_women:"طوارئ الباطنية - نساء", trauma:"صالة الحوادث", triage:"الترياج", ambulance:"الإسعاف", injury_log:"رصد الإصابات" };
-const ok3 = s => s.trim().split(/\s+/).length >= 3;
-let me = null;
-
-// ---------- تبويبات الدخول ----------
-$("#tabStaff").onclick = () => { $("#fStaff").classList.remove("hide"); $("#fAdmin").classList.add("hide"); $("#tabStaff").classList.add("on"); $("#tabAdmin").classList.remove("on"); };
-$("#tabAdmin").onclick = () => { $("#fAdmin").classList.remove("hide"); $("#fStaff").classList.add("hide"); $("#tabAdmin").classList.add("on"); $("#tabStaff").classList.remove("on"); };
-
-// ---------- الموظف: طلب دخول ----------
-$("#btnRequest").onclick = async () => {
-  const name = $("#sName").value.trim().replace(/\s+/g, " ");
-  const phone = $("#sPhone").value.trim();
-  if (!ok3(name)) return msg("اكتب الاسم الثلاثي كاملاً.", true);
-  if (phone.replace(/\D/g, "").length < 10) return msg("اكتب رقم الواتساب.", true);
-  await FB.requestAccess(name, $("#sDept").value, phone);
-  msg("تم إرسال طلب الدخول. اضغط تحقق من الموافقة بعد أن يوافق المسؤول.");
-};
-
-// ---------- الموظف: التحقق من الموافقة ----------
-$("#btnCheck").onclick = async () => {
-  const u = await FB.checkAccess($("#sPhone").value.trim());
-  if (!u) return msg("لم يُرسل طلب دخول بهذا الرقم.", true);
-  if (u.status === "pending") return msg("الطلب قيد المراجعة.");
-  if (u.status === "rejected") return msg("تم رفض الطلب.", true);
-  me = { role: "staff", name: u.name, dept: u.dept, key: u.key };
-  showStaff();
-};
-
-// ---------- المسؤول: دخول ----------
-$("#btnAdmin").onclick = async () => {
-  const r = await fetch("/api/auth?action=admin-login", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ whatsapp: $("#aPhone").value.trim(), password: $("#aPass").value }) });
-  const j = await r.json();
-  if (!r.ok) return msg(j.error || "تعذر الدخول.", true);
-  me = { role: "admin", name: j.name };
-  showAdmin();
-};
-
-// ---------- لوحات ----------
-function hideAll() { ["#fStaff","#fAdmin","#staffPanel","#adminPanel"].forEach(s => $(s).classList.add("hide")); }
-function showStaff() {
-  hideAll(); $("#staffPanel").classList.remove("hide");
-  $("#uName").textContent = me.name; $("#uDept").textContent = DEPT[me.dept] || "";
-  renderShifts(); FB.watchAnnouncements(renderAnn);
-}
-function showAdmin() {
-  hideAll(); $("#adminPanel").classList.remove("hide");
-  FB.watchUsers(renderUsers); FB.watchLeaves(renderLeavesAdmin); FB.watchComplaints(renderComplaintsAdmin);
-}
-$("#btnOut").onclick = $("#btnOutA").onclick = async () => {
-  await fetch("/api/auth?action=logout", { method: "POST" }); me = null; location.reload();
-};
-
-// ---------- الموظف: تبويبات ----------
-document.querySelectorAll("#staffPanel .tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#staffPanel .tabs button").forEach(x => x.classList.toggle("on", x === b));
-  ["sLeave","sComplaint","sAnn"].forEach(id => $("#" + id).classList.toggle("hide", id !== b.dataset.t));
-});
-document.querySelectorAll("#adminPanel .tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#adminPanel .tabs button").forEach(x => x.classList.toggle("on", x === b));
-  ["aUsers","aLeaves","aComplaints","aAnn","aPass"].forEach(id => $("#" + id).classList.toggle("hide", id !== b.dataset.t));
-});
-
-// ---------- الإجازات: عرض الخفارات ----------
-let leaves = {};
-FB.watchLeaves(v => { leaves = v; renderShifts(); });
-function renderShifts() {
-  const taken = new Set(Object.values(leaves).filter(l => l.status !== "rejected").map(l => l.shiftDate));
-  const mine = Object.values(leaves).find(l => l.uid === me?.key && l.month === FB_MONTH_NOW() && l.status !== "rejected");
-  $("#shiftList").innerHTML = FB.buildShifts().map(s => {
-    const booked = taken.has(s.date);
-    const label = booked ? "محجوزة" : (mine ? "" : "متاحة");
-    const dis = booked || mine ? "disabled" : "";
-    return `<div class="card row ${booked ? "booked" : ""}" style="justify-content:space-between">
-      <div><b>${s.date}</b> · ${s.dayName}<div class="sub">${s.hours} ساعة${s.fullDay ? " (دوام كامل)" : ""}</div></div>
-      ${booked ? `<span class="badge">${label}</span>` : `<button class="pri" data-d="${s.date}" ${dis}>احجز</button>`}
-    </div>`;
-  }).join("");
-}
-function FB_MONTH_NOW() { return new Date().toISOString().slice(0, 7); }
-$("#shiftList").onclick = async e => {
-  const b = e.target.closest("[data-d]"); if (!b) return;
-  try {
-    await FB.requestLeave({ uid: me.key, name: me.name, type: $("#lType").value, shiftDate: b.dataset.d });
-    msg("تم إرسال طلب الإجازة، بانتظار موافقة المسؤول.");
-  } catch (err) { msg(err.message, true); }
-};
-
-// ---------- الشكاوى ----------
-$("#btnComplaint").onclick = async () => {
-  const text = $("#cText").value.trim();
-  if (!text) return $("#cMsg").textContent = "اكتب النص أولاً.";
-  await FB.sendComplaint({ kind: $("#cKind").value, text, anonymous: $("#cAnon").checked, uid: me.key, name: me.name });
-  $("#cText").value = ""; $("#cMsg").textContent = "وصل طلبك، وسيراه المسؤول.";
-};
-
-// ---------- التبليغات ----------
-function renderAnn(v) {
-  const list = Object.values(v).sort((a, b) => b.createdAt - a.createdAt)
-    .filter(a => a.target === "all" || a.target === me?.dept);
-  $("#annList").innerHTML = list.length ? list.map(a => `<div class="card"><div>${esc(a.body)}</div><div class="sub">${esc(a.authorName || "")}</div></div>`).join("") : "لا توجد تبليغات بعد.";
-}
-const esc = s => String(s ?? "").replace(/[<>&"']/g, c => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;", "'":"&#39;" }[c]));
-
-$("#btnAnn").onclick = async () => {
-  const body = $("#annBody").value.trim();
-  if (!body) return $("#annMsg").textContent = "اكتب نص التبليغ.";
-  await FB.publishAnnouncement({ body, target: $("#annTarget").value, authorName: me.name });
-  $("#annBody").value = ""; $("#annMsg").textContent = "تم النشر.";
-};
-
-// ---------- المسؤول: طلبات الدخول ----------
-function renderUsers(v) {
-  const list = Object.entries(v).filter(([, u]) => u.status === "pending");
-  $("#usersList").innerHTML = list.length ? list.map(([k, u]) => `<div class="card row" style="justify-content:space-between">
-    <div><b>${esc(u.name)}</b><div class="sub">${esc(DEPT[u.dept] || u.dept)} · ${esc(u.phone)}</div></div>
-    <div class="row"><button class="pri" data-ok="${k}">موافقة</button><button data-no="${k}">رفض</button></div></div>`).join("") : "لا توجد طلبات.";
-}
-$("#usersList").onclick = e => {
-  const a = e.target.closest("[data-ok]"), r = e.target.closest("[data-no]");
-  if (a) FB.setUserStatus(a.dataset.ok, "approved");
-  if (r) FB.setUserStatus(r.dataset.no, "rejected");
-};
-
-// ---------- المسؤول: الإجازات ----------
-function renderLeavesAdmin(v) {
-  const list = Object.entries(v);
-  $("#leavesList").innerHTML = list.length ? list.map(([id, l]) => `<div class="card row" style="justify-content:space-between">
-    <div><b>${esc(l.name)}</b> · ${esc(l.type)}<div class="sub">${esc(l.shiftDate)} · ${esc(l.status)}</div></div>
-    <div class="row"><button class="pri" data-la="${id}">موافقة</button><button data-lr="${id}">رفض</button></div></div>`).join("") : "لا توجد إجازات.";
-}
-$("#leavesList").onclick = e => {
-  const a = e.target.closest("[data-la]"), r = e.target.closest("[data-lr]");
-  if (a) FB.setLeaveStatus(a.dataset.la, "approved");
-  if (r) FB.setLeaveStatus(r.dataset.lr, "rejected");
-};
-
-// ---------- المسؤول: الشكاوى ----------
-function renderComplaintsAdmin(v) {
-  const list = Object.entries(v);
-  $("#complaintsList").innerHTML = list.length ? list.map(([id, c]) => `<div class="card">
-    <b>${esc(c.kind)}</b> · ${c.anonymous ? "مجهول" : esc(c.by)}
-    <div>${esc(c.text)}</div>
-    <div class="row"><span class="badge">${c.status === "approved" ? "تمت الموافقة" : "وصل"}</span>
-    <button class="pri" data-ca="${id}">موافقة (إعلام المقدم)</button></div></div>`).join("") : "لا توجد شكاوى.";
-}
-$("#complaintsList").onclick = e => {
-  const a = e.target.closest("[data-ca]"); if (a) FB.setComplaintStatus(a.dataset.ca, "approved");
-};
-
-// ---------- المسؤول: كلمة السر ----------
-$("#btnPass").onclick = async () => {
-  const r = await fetch("/api/auth?action=admin-password", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ newPassword: $("#newPass").value }) });
-  const j = await r.json();
-  $("#passMsg").textContent = r.ok ? "تم تغيير كلمة السر." : (j.error || "تعذر التغيير.");
-};
-</script>
-</body>
-</html>
